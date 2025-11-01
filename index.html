@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio No. 16 - Cambio de moneda</title>
+</head>
+
+<body>
+
+    <h1>Conversor de Pesos mexicanos:</h1>
+
+    <label for="pesos">Cantidad en pesos mexicanos</label><br>
+    <input type="number" id="pesos" placeholder="ejemplo : 1500">
+
+    <h2>Seleccione a que moneda quiere realizar la convercion: </h2>
+    <label>
+        <input type="radio" name="mony" value="USD"> Dólares (USD)
+    </label><br>
+    <label>
+        <input type="radio" name="mony" value="EURO"> Euro (EUR)
+    </label><br>
+    <label>
+        <input type="radio" name="mony" value="JPY"> Yen Japonés (JPY)
+    </label><br><br>
+
+    <button onclick="convertir()">CONVERCIÓN</button>
+    <p id="demo">Aqui resultado</p>
+
+
+    <script>
+        async function getModena() {
+
+            let myPromise = new Promise(function (resolve, reject) {
+                let req = new XMLHttpRequest();
+                req.open('GET', "http://18.222.133.113/ejercicio16/index.php");
+                req.onload = function () {
+                    if (req.status == 200) {
+                        resolve(JSON.parse(req.responseText));
+                    } else {
+                        reject("No veo ningún archivo");
+                    }
+                };
+                req.onerror = function () {
+                    reject("Request failed");
+                };
+                req.send();
+            });
+            return await myPromise;
+
+        }
+
+        async function convertir() {
+
+            //Obtenemos la cantidad y la moneda seleccionada
+            const cantidad = parseInt(document.getElementById("pesos").value);
+            const monedaSeleccionada = document.querySelector('input[name="mony"]:checked');
+
+            //Obtener datos del servidor
+            let countries = await getModena();
+
+            //Comprobamos que haya datos y y esté correcto asta aquí
+            console.log(countries);
+            // Buscamos el valor de la moneda seleccionada 
+            const monedaSel = countries.find(c => c.moneda === monedaSeleccionada.value);
+
+            //Calculamos
+            const resultado = cantidad / monedaSel.valor;
+            const html = `RESULTADO --->>${cantidad} pesos mexicanos son igaules a = ${resultado.toFixed(2)} ${monedaSel.moneda}`;
+            //${resultado.toFixed(2)} = Inserta el resultado del cálculo, pero con 2 decimales.
+
+            // Mostrar en la página
+            document.getElementById("demo").innerHTML = html;
+        }
+
+        // Ejecutar al cargar
+        getModena();
+        //Algunos códigos si los tube que buscar con ayuda de la ia, si los investigue y comprendí, si los veo puedo decir que es lo que hacen como el c => countries
+        //que lo que hace es buscar en el array countries el objeto c donde la propiedad moneda sea igual a monedaSeleccionada.value. Es una forma concisa de escribir 
+        // una función anónima en JavaScript. En este caso, c es el parámetro de la función y se compara con monedaSeleccionada.value. 
+        // Si la comparación es verdadera, devuelve true y el método find() devuelve el primer elemento que cumple con la condición.
+        
+    </script>
+    
+</body>
+
+</html>
